@@ -2,11 +2,13 @@ name: Terraform Infrastructure CICD
 
 on:
   workflow_call:
-  # push:
-  #   branches: [main]
-  #   paths:
-  #     - '**.tf'
-  #     - '**.tfvars'
+  push:
+    branches: [main , petclinic-eks-terraform]
+    paths:
+      - '**.tf'
+      - '**.tfvars'
+  pull_request:
+    branches: [main , petclinic-eks-terraform]
   workflow_dispatch:
 
 permissions:
@@ -40,4 +42,5 @@ jobs:
         run: terraform plan -input=false
 
       - name: Terraform Apply
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/petclinic-eks-terraform')
         run: terraform apply -auto-approve -input=false
