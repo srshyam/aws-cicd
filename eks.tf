@@ -2,7 +2,7 @@ module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "~> 21.0"
 
-  name                                     = local.cluster_name
+  name                                     = var.cluster_name
   kubernetes_version                       = "1.37"
   endpoint_public_access                   = true
   enable_cluster_creator_admin_permissions = true
@@ -54,7 +54,7 @@ module "eks" {
 
 resource "kubectl_manifest" "gp3_storage_class" {
   server_side_apply = true
-  yaml_body = <<-EOT
+  yaml_body         = <<-EOT
     apiVersion: storage.k8s.io/v1
     kind: StorageClass
     metadata:

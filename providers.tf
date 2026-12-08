@@ -16,7 +16,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "tf-state-eks-petclinic"
+    bucket       = "tf-state-eks-petclinic-063154399366"
     key          = "aws-cicd/petclinic-eks-terraform/terraform.tfstate"
     region       = "us-east-1"
     use_lockfile = true
@@ -25,7 +25,7 @@ terraform {
 }
 
 provider "aws" {
-  region = "us-east-1"
+  region = var.aws_region
 }
 
 provider "helm" {

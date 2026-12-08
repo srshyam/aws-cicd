@@ -30,11 +30,9 @@ data "aws_iam_policy_document" "github_assume_role" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      # Strictly limit access to only your specific application repositories
       values = [
-        "repo:srshyam/spring-petclinic-rest:*",
-        "repo:srshyam/spring-petclinic-angular:*",
-        "repo:srshyam/aws-cicd:*"
+        for repository, repository_id in var.github_app_repos :
+        "repo:${var.github_owner}@${var.github_owner_id}/${repository}@${repository_id}:*"
       ]
     }
   }
@@ -50,10 +48,4 @@ resource "aws_iam_role" "github_actions_ecr_role" {
 resource "aws_iam_role_policy_attachment" "github_actions_ecr_policy" {
   role       = aws_iam_role.github_actions_ecr_role.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
-}
-
-# 6. Output the Role ARN needed for the GitHub Actions workflow secrets
-output "github_actions_role_arn" {
-  value       = aws_iam_role.github_actions_ecr_role.arn
-  description = "The IAM Role ARN to save as AWS_ROLE_ARN in GitHub Secrets"
 }

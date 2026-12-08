@@ -58,7 +58,7 @@ resource "helm_release" "karpenter" {
 # 3. EC2NodeClass (Infrastructure Blueprint)
 resource "kubectl_manifest" "ec2_node_class" {
   server_side_apply = true
-  yaml_body = <<-EOT
+  yaml_body         = <<-EOT
     apiVersion: karpenter.k8s.aws/v1
     kind: EC2NodeClass
     metadata:
@@ -85,7 +85,7 @@ resource "kubectl_manifest" "ec2_node_class" {
 # 4. NodePool (Scaling & Cost Limits)
 resource "kubectl_manifest" "node_pool" {
   server_side_apply = true
-  yaml_body = <<-EOT
+  yaml_body         = <<-EOT
     apiVersion: karpenter.sh/v1
     kind: NodePool
     metadata:
@@ -119,4 +119,25 @@ resource "kubectl_manifest" "node_pool" {
   depends_on = [
     kubectl_manifest.ec2_node_class
   ]
+}
+
+
+resource "aws_security_group_rule" "karpenter_to_managed_nodes" {
+  type                     = "ingress"
+  from_port                = 0
+  to_port                  = 0
+  protocol                 = "-1"
+  security_group_id        = module.eks.node_security_group_id
+  source_security_group_id = module.eks.cluster_primary_security_group_id
+  description              = "Allow all pod traffic from Karpenter nodes to EKS managed nodes"
+}
+
+resource "aws_security_group_rule" "managed_nodes_to_karpenter" {
+  type                     = "ingress"
+  from_port                = 0
+  to_port                  = 0
+  protocol                 = "-1"
+  security_group_id        = module.eks.cluster_primary_security_group_id
+  source_security_group_id = module.eks.node_security_group_id
+  description              = "Allow all pod traffic from EKS managed nodes to Karpenter nodes"
 }

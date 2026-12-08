@@ -10,7 +10,7 @@ data "aws_iam_policy_document" "ebs_csi_pod_identity" {
 }
 
 resource "aws_iam_role" "ebs_csi_driver" {
-  name               = "${local.cluster_name}-ebs-csi-driver-role"
+  name               = "${var.cluster_name}-ebs-csi-driver-role"
   assume_role_policy = data.aws_iam_policy_document.ebs_csi_pod_identity.json
 }
 
@@ -24,13 +24,13 @@ data "http" "load_balancer_controller_policy" {
 }
 
 resource "aws_iam_policy" "load_balancer_controller_iam_policy" {
-  name        = "${local.cluster_name}-load-balancer-controller-policy"
+  name        = "${var.cluster_name}-load-balancer-controller-policy"
   description = "IAM policy for AWS Load Balancer Controller"
   policy      = data.http.load_balancer_controller_policy.response_body
 }
 
 resource "aws_iam_role" "load_balancer_controller_role" {
-  name = "${local.cluster_name}-load-balancer-controller-role"
+  name = "${var.cluster_name}-load-balancer-controller-role"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
