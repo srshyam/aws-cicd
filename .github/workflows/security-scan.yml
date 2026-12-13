@@ -1,0 +1,26 @@
+name: security-scan
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gitleaks:
+    uses: srshyam/shared-workflows/.github/workflows/gitleaks.yml@v1
+    permissions:
+      contents: read
+      security-events: write
+
+  trivy-terraform:
+    uses: srshyam/shared-workflows/.github/workflows/trivy-config.yml@v1
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      mode: iac
+      scan-path: .
+      exit-code: "1"
+      category: trivy-terraform

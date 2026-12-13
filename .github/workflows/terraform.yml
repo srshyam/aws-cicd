@@ -3,12 +3,12 @@ name: Terraform Infrastructure CICD
 on:
   workflow_call:
   push:
-    branches: [main , petclinic-eks-terraform]
+    branches: [main]
     paths:
       - '**.tf'
       - '**.tfvars'
   pull_request:
-    branches: [main , petclinic-eks-terraform]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
